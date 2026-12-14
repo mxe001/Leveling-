@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SYSTEM - Daily Quest</title>
+  <style>
+    :root {
+      --bg-dark: #050a14;
+      --panel-bg: rgba(10, 22, 42, 0.92);
+      --border-glow: #00d2ff;
+      --blue-accent: #0088ff;
+      --text-main: #e6f4ff;
+      --text-dim: #7ba3c7;
+      --danger: #ff3b5c;
+      --success: #00e676;
+      --gold: #ffd700;
+      --purple: #b366ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(circle at 50% 0%, #0d2346 0%, #050a14 75%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding-bottom: 40px;
+    }
+
+    /* System Window Frame */
+    .sys-box {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 0 15px rgba(0, 210, 255, 0.2), inset 0 0 12px rgba(0, 136, 255, 0.15);
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .sys-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 210, 255, 0.35);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .sys-badge {
+      display: inline-block;
+      border: 1px solid var(--border-glow);
+      padding: 2px 10px;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--border-glow);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      box-shadow: 0 0 8px rgba(0, 210, 255, 0.4);
+    }
+
+    h1, h2 {
+      font-size: 18px;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(0, 210, 255, 0.6);
+    }
+
+    /* Login Screen */
+    #login-screen {
+      margin-top: 60px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      background: rgba(0, 10, 25, 0.8);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 16px;
+      margin: 12px 0;
+      outline: none;
+    }
+
+    .btn {
+      width: 100%;
+      background: linear-gradient(180deg, #0077cc 0%, #004488 100%);
+      border: 1px solid var(--border-glow);
+      color: #fff;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      text-shadow: 0 0 5px rgba(0,0,0,0.5);
+      box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+      transition: transform 0.1s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 9px;
+      font-size: 12px;
+      width: auto;
+    }
+
+    .btn-minus {
+      background: rgba(255, 59, 92, 0.14);
+      border-color: rgba(255, 59, 92, 0.7);
+      color: #ff758f;
+      box-shadow: none;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #b8860b 0%, #664900 100%);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+    }
+
+    .btn-danger {
+      background: rgba(255, 59, 92, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+      box-shadow: none;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: rgba(10, 22, 42, 0.8);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      color: var(--text-dim);
+      padding: 10px 4px;
+      font-size: 13px;
+      font-weight: bold;
+      border-radius: 4px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn.active {
+      border-color: var(--border-glow);
+      color: #fff;
+      background: rgba(0, 136, 255, 0.25);
+      box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+    }
+
+    .badge-dot {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--gold);
+      color: #000;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      border-radius: 10px;
+    }
+
+    /* Status Header */
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .lv-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--border-glow);
+      text-shadow: 0 0 10px rgba(0, 210, 255, 0.7);
+    }
+
+    .title-tag {
+      font-size: 12px;
+      color: var(--gold);
+    }
+
+    .exp-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(0, 210, 255, 0.4);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .exp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0077ff, #00e5ff);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Quest List */
+    .quest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(0, 210, 255, 0.15);
+      gap: 8px;
+    }
+
+    .quest-item:last-child {
+      border-bottom: none;
+    }
+
+    .quest-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quest-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .quest-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .quest-done .quest-name {
+      color: var(--success);
+    }
+
+    .quest-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .count-box {
+      font-size: 12px;
+      min-width: 66px;
+      text-align: right;
+      color: var(--border-glow);
+      font-weight: bold;
+      margin-right: 2px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-card {
+      background: rgba(0, 15, 35, 0.7);
+      border: 1px solid rgba(0, 210, 255, 0.25);
+      padding: 10px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Inventory & Gacha */
+    .gacha-area {
+      text-align: center;
+      padding: 14px;
+      background: rgba(0, 15, 35, 0.7);
+      border: 1px dashed var(--gold);
+      border-radius: 6px;
+      margin-bottom: 14px;
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .inv-item {
+      background: rgba(0, 15, 35, 0.85);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      border-radius: 4px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .rank-E { border-left: 4px solid #9e9e9e; }
+    .rank-D { border-left: 4px solid #4caf50; }
+    .rank-C { border-left: 4px solid #00bcd4; }
+    .rank-B { border-left: 4px solid #2196f3; }
+    .rank-A { border-left: 4px solid #b366ff; }
+    .rank-S { border-left: 4px solid #ffd700; box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+
+    .rank-badge {
+      font-size: 11px;
+      font-weight: bold;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 6px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    /* Modal / Popup */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="sys-box">
+    <div class="sys-header">
+      <div class="sys-badge">System Notification</div>
+      <h1>คุณได้รับสิทธิ์เป็นผู้เล่น (Player)</h1>
+    </div>
+    <p style="font-size: 14px; color: var(--text-dim); text-align: center;">
+      กรอกชื่อผู้เล่นเพื่อสร้างหรือโหลดข้อมูลความคืบหน้าของคุณ
+    </p>
+    <input type="text" id="username-input" placeholder="ระบุชื่อผู้เล่น (เช่น Sung Jin-Woo)" />
+    <button class="btn" onclick="loginPlayer()">เข้าสู่ระบบ (ACCEPT)</button>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="hidden">
+    <!-- Player Summary Box -->
+    <div class="sys-box">
+      <div class="player-top">
+        <div>
+          <div style="font-size: 12px; color: var(--text-dim);">PLAYER: <strong id="disp-name" style="color:#fff;">-</strong></div>
+          <div class="title-tag" id="disp-title">ฉายา: ผู้เริ่มต้น</div>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 12px; color: var(--text-dim);">LEVEL</span>
+          <div class="lv-num" id="disp-lv">1</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim);">
+        <span>EXP: <span id="disp-exp">0</span> / <span id="disp-max-exp">100</span></span>
+        <span>STREAK: <strong id="disp-streak" style="color: var(--gold);">0 วัน</strong></span>
+      </div>
+      <div class="exp-bar-bg">
+        <div class="exp-bar-fill" id="exp-bar"></div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-quest" onclick="switchTab('quest')">เควสประจำวัน</button>
+      <button class="tab-btn" id="tab-inv" onclick="switchTab('inv')">
+        คลังไอเท็ม
+        <span class="badge-dot hidden" id="box-badge">0</span>
+      </button>
+      <button class="tab-btn" id="tab-status" onclick="switchTab('status')">สเตตัส</button>
+    </div>
+
+    <!-- TAB 1: DAILY QUEST -->
+    <div id="view-quest">
+      <div class="sys-box">
+        <div class="sys-header">
+          <div class="sys-badge">Quest Info</div>
+          <h2>การเตรียมพร้อมสู่ความแข็งแกร่ง</h2>
+          <div style="font-size: 12px; color: var(--text-dim); margin-top: 4px;" id="quest-date">-</div>
+        </div>
+
+        <div id="quest-list"></div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(0,210,255,0.25);">
+          <button id="claim-btn" class="btn btn-gold" onclick="claimDailyReward()" disabled>
+            ทำเควสให้ครบเพื่อรับกล่องสุ่มรางวัล
+          </button>
+        </div>
+      </div>
+
+      <!-- Rest Timer Tool -->
+      <div class="sys-box" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <div style="font-size: 13px; font-weight: bold;">⏱️ จับเวลาพักระหว่างเซ็ต</div>
+          <div style="font-size: 12px; color: var(--text-dim);" id="timer-display">พร้อมจับเวลา (60 วินาที)</div>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-sm" onclick="startRestTimer(60)">เริ่ม 60 วิ</button>
+          <button class="btn btn-sm btn-danger" onclick="resetRestTimer()">รีเซ็ต</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: INVENTORY & GACHA -->
+    <div id="view-inv" class="hidden">
+      <div class="sys-box">
+        <div class="sys-header">
+          <div class="sys-badge">Inventory</div>
+          <h2>คลังเก็บไอเท็ม & กล่องสุ่ม</h2>
+        </div>
+
+        <div class="gacha-area">
+          <div style="font-size: 28px; margin-bottom: 4px;">🎁</div>
+          <div style="font-size: 14px; font-weight: bold; color: var(--gold);">
+            กล่องสุ่มรางวัลคงเหลือ: <span id="disp-boxes">0</span> กล่อง
+          </div>
+          <div style="font-size: 12px; color: var(--text-dim); margin: 4px 0 10px;">
+            เปิดกล่องเพื่อสุ่มรับไอเท็มระดับ E - S (ได้จากการเคลียร์เควสประจำวัน)
+          </div>
+          <button class="btn btn-gold" id="open-box-btn" onclick="openMysteryBox()">เปิดกล่องสุ่มรางวัล (1 กล่อง)</button>
+        </div>
+
+        <div style="font-size: 13px; color: var(--text-dim); margin-bottom: 8px;">
+          รายการไอเท็มในคลัง (<span id="inv-count">0</span> ชิ้น):
+        </div>
+        <div class="inv-grid" id="inv-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: STATUS -->
+    <div id="view-status" class="hidden">
+      <div class="sys-box">
+        <div class="sys-header">
+          <div class="sys-badge">Status</div>
+          <h2>ค่าสถานะร่างกาย</h2>
+        </div>
+        <div style="text-align: center; margin-bottom: 10px; font-size: 13px; color: var(--gold);">
+          แต้มสเตตัสคงเหลือ: <strong id="disp-points">0</strong> แต้ม
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+      </div>
+
+      <div class="sys-box">
+        <button class="btn btn-danger" onclick="logoutPlayer()">สลับบัญชีผู้เล่น (Logout)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SYSTEM POPUP MODAL -->
+<div class="modal-overlay" id="sys-modal">
+  <div class="sys-box modal-box">
+    <div class="sys-header">
+      <div class="sys-badge" id="modal-badge">System Alert</div>
+      <h2 id="modal-title">แจ้งเตือน</h2>
+    </div>
+    <div id="modal-body" style="font-size: 14px; line-height: 1.6; margin-bottom: 16px;"></div>
+    <button class="btn" onclick="closeModal()">ตกลง (CONFIRM)</button>
+  </div>
+</div>
+
+<script>
+  const DAILY_QUESTS = [
+    { id: 'pushup', name: 'วิดพื้น (Push-ups)', target: 100, step: 20, unit: 'ครั้ง' },
+    { id: 'situp', name: 'ซิทอัพ / แพลงก์ (Core)', target: 100, step: 20, unit: 'ครั้ง' },
+    { id: 'squat', name: 'สควอท / ดัมเบลโรว์', target: 100, step: 20, unit: 'ครั้ง' },
+    { id: 'rope', name: 'กระโดดเชือก (Jump Rope)', target: 2000, step: 500, unit: 'ครั้ง' }
+  ];
+
+  const ITEM_POOL = [
+    { id: 'potion_small', name: 'น้ำยาฟื้นฟูความเหนื่อยล้า (เล็ก)', rank: 'E', type: 'consumable', effect: 'exp', val: 30, desc: 'กดใช้เพื่อรับ +30 EXP ทันที', weight: 30 },
+    { id: 'wolf_fang', name: 'เขี้ยวหมาป่าเหล็ก', rank: 'E', type: 'gear', desc: 'ของที่ระลึกจากการฝึกฝนช่วงเริ่มต้น', weight: 25 },
+    { id: 'potion_mid', name: 'น้ำยาฟื้นฟูกำลังกาย (กลาง)', rank: 'D', type: 'consumable', effect: 'exp', val: 70, desc: 'กดใช้เพื่อรับ +70 EXP ทันที', weight: 18 },
+    { id: 'rune_str', name: 'หินรูนแห่งพละกำลัง', rank: 'C', type: 'consumable', effect: 'stat_str', val: 2, desc: 'กดใช้เพื่อเพิ่มค่า STR +2 ถาวร', weight: 10 },
+    { id: 'rune_agi', name: 'หินรูนแห่งความคล่องตัว', rank: 'C', type: 'consumable', effect: 'stat_agi', val: 2, desc: 'กดใช้เพื่อเพิ่มค่า AGI +2 ถาวร', weight: 10 },
+    { id: 'kasaka_fang', name: 'เขี้ยวพิษของคาซาก้า', rank: 'B', type: 'gear', desc: 'มีดสั้นระดับ B ช่วยเพิ่มความดุดันในการฝึก', weight: 4 },
+    { id: 'knight_killer', name: 'ดาบสังหารอัศวิน (Knight Killer)', rank: 'A', type: 'gear', desc: 'อาวุธระดับสูงสำหรับผู้ไม่ยอมแพ้ต่อความเหนื่อยล้า', weight: 2 },
+    { id: 'elixir_life', name: 'น้ำอมฤตแห่งชีวิต (Elixir of Life)', rank: 'S', type: 'consumable', effect: 'all_stat', val: 3, desc: 'ไอเท็มในตำนาน! กดใช้เพิ่มทุกสเตตัส +3 และ +150 EXP', weight: 1 }
+  ];
+
+  let currentUser = null;
+  let playerData = null;
+  let timerInterval = null;
+
+  function getTodayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function defaultData(name) {
+    return {
+      name: name,
+      lv: 1,
+      exp: 0,
+      points: 0,
+      streak: 0,
+      lastCompletedDate: null,
+      boxes: 1,
+      stats: { STR: 10, AGI: 10, VIT: 10, SEN: 10 },
+      inventory: [],
+      daily: {
+        date: getTodayStr(),
+        progress: { pushup: 0, situp: 0, squat: 0, rope: 0 },
+        claimed: false
+      }
+    };
+  }
+
+  function saveData() {
+    if (!currentUser || !playerData) return;
+    localStorage.setItem('sl_user_' + currentUser, JSON.stringify(playerData));
+    localStorage.setItem('sl_last_user', currentUser);
+  }
+
+  function loginPlayer() {
+    const input = document.getElementById('username-input').value.trim();
+    if (!input) {
+      showModal('คำเตือนระบบ', 'กรุณากรอกชื่อผู้เล่นก่อนเข้าสู่ระบบ');
+      return;
+    }
+    currentUser = input;
+    const saved = localStorage.getItem('sl_user_' + currentUser);
+    playerData = saved ? JSON.parse(saved) : defaultData(currentUser);
+
+    if (typeof playerData.boxes !== 'number') playerData.boxes = 0;
+    if (!Array.isArray(playerData.inventory)) playerData.inventory = [];
+
+    checkNewDay();
+    saveData();
+
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app-screen').classList.remove('hidden');
+    renderAll();
+  }
+
+  function logoutPlayer() {
+    localStorage.removeItem('sl_last_user');
+    currentUser = null;
+    playerData = null;
+    document.getElementById('app-screen').classList.add('hidden');
+    document.getElementById('login-screen').classList.remove('hidden');
+  }
+
+  function checkNewDay() {
+    const today = getTodayStr();
+    if (playerData.daily.date !== today) {
+      playerData.daily = {
+        date: today,
+        progress: { pushup: 0, situp: 0, squat: 0, rope: 0 },
+        claimed: false
+      };
+      saveData();
+    }
+  }
+
+  function getTitle(streak, lv) {
+    if (streak >= 30 || lv >= 20) return 'ฉายา: จักรพรรดิเงา (Shadow Monarch)';
+    if (streak >= 14 || lv >= 10) return 'ฉายา: ผู้พิชิตเควสประจำวัน';
+    if (streak >= 7 || lv >= 5) return 'ฉายา: นักล่าที่ไม่ยอมแพ้';
+    if (streak >= 3) return 'ฉายา: ผู้ก้าวข้ามขีดจำกัด';
+    return 'ฉายา: ผู้เริ่มต้น (E-Rank)';
+  }
+
+  function addExp(amount) {
+    playerData.exp += amount;
+    let leveledUp = false;
+    while (playerData.exp >= playerData.lv * 100) {
+      playerData.exp -= playerData.lv * 100;
+      playerData.lv += 1;
+      playerData.points += 3;
+      leveledUp = true;
+    }
+    if (leveledUp) {
+      showModal('LEVEL UP!', `ยินดีด้วย! เลเวลของคุณเพิ่มขึ้นเป็น <strong style="color:var(--border-glow); font-size:20px;">Lv.${playerData.lv}</strong><br>ได้รับแต้มสเตตัส +3 แต้ม!`);
+    }
+  }
+
+  function updateQuest(id, delta) {
+    checkNewDay();
+    if (playerData.daily.claimed) return;
+    const q = DAILY_QUESTS.find(item => item.id === id);
+    let current = playerData.daily.progress[id] || 0;
+    current = Math.max(0, Math.min(q.target, current + delta));
+    playerData.daily.progress[id] = current;
+    saveData();
+    renderAll();
+  }
+
+  function claimDailyReward() {
+    checkNewDay();
+    const allDone = DAILY_QUESTS.every(q => (playerData.daily.progress[q.id] || 0) >= q.target);
+    if (!allDone || playerData.daily.claimed) return;
+
+    playerData.daily.claimed = true;
+    const today = getTodayStr();
+    if (playerData.lastCompletedDate !== today) {
+      playerData.streak += 1;
+      playerData.lastCompletedDate = today;
+    }
+    playerData.boxes += 1;
+    addExp(100);
+    saveData();
+    renderAll();
+
+    showModal('QUEST COMPLETED!', 'คุณทำเควสประจำวันสำเร็จครบ 100%!<br><br>🎁 ได้รับ <strong>กล่องสุ่มรางวัล +1 กล่อง</strong><br>✨ ได้รับ <strong>+100 EXP</strong><br><br>ไปที่แท็บ <strong>"คลังไอเท็ม"</strong> เพื่อเปิดกล่องได้เลย!');
+  }
+
+  function openMysteryBox() {
+    if (playerData.boxes <= 0) {
+      showModal('ไม่สามารถเปิดได้', 'คุณไม่มีกล่องสุ่มรางวัลเหลืออยู่<br>ทำเควสประจำวันให้ครบเพื่อรับกล่องสุ่มเพิ่ม!');
+      return;
+    }
+
+    playerData.boxes -= 1;
+
+    const totalWeight = ITEM_POOL.reduce((sum, item) => sum + item.weight, 0);
+    let rand = Math.random() * totalWeight;
+    let chosen = ITEM_POOL[0];
+    for (const item of ITEM_POOL) {
+      if (rand < item.weight) {
+        chosen = item;
+        break;
+      }
+      rand -= item.weight;
+    }
+
+    const existing = playerData.inventory.find(i => i.id === chosen.id);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      playerData.inventory.push({
+        id: chosen.id,
+        name: chosen.name,
+        rank: chosen.rank,
+        type: chosen.type,
+        effect: chosen.effect || null,
+        val: chosen.val || 0,
+        desc: chosen.desc,
+        qty: 1
+      });
+    }
+
+    saveData();
+    renderAll();
+
+    const rankColor = chosen.rank === 'S' ? 'var(--gold)' : chosen.rank === 'A' ? 'var(--purple)' : 'var(--border-glow)';
+    showModal('ได้รับไอเท็มใหม่!', `คุณเปิดกล่องสุ่มและได้รับ:<br><br><strong style="color:${rankColor}; font-size:17px;">[Rank ${chosen.rank}] ${chosen.name}</strong><br><span style="font-size:12px; color:var(--text-dim);">${chosen.desc}</span>`);
+  }
+
+  function useItem(index) {
+    const item = playerData.inventory[index];
+    if (!item || item.type !== 'consumable') return;
+
+    let msg = '';
+    if (item.effect === 'exp') {
+      addExp(item.val);
+      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ได้รับ <strong>+${item.val} EXP</strong>`;
+    } else if (item.effect === 'stat_str') {
+      playerData.stats.STR += item.val;
+      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ค่าพลัง <strong>STR +${item.val}</strong>`;
+    } else if (item.effect === 'stat_agi') {
+      playerData.stats.AGI += item.val;
+      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ค่าพลัง <strong>AGI +${item.val}</strong>`;
+    } else if (item.effect === 'all_stat') {
+      playerData.stats.STR += item.val;
+      playerData.stats.AGI += item.val;
+      playerData.stats.VIT += item.val;
+      playerData.stats.SEN += item.val;
+      addExp(150);
+      msg = `ใช้ <strong>${item.name}</strong> สำเร็จ!<br>ทุกสเตตัส <strong>+${item.val}</strong> และรับ <strong>+150 EXP</strong>!`;
+    }
+
+    item.qty -= 1;
+    if (item.qty <= 0) {
+      playerData.inventory.splice(index, 1);
+    }
+
+    saveData();
+    renderAll();
+    showModal('ใช้งานไอเท็ม', msg);
+  }
+
+  function addStatPoint(statKey) {
+    if (playerData.points <= 0) return;
+    playerData.points -= 1;
+    playerData.stats[statKey] += 1;
+    saveData();
+    renderAll();
+  }
+
+  function switchTab(tab) {
+    ['quest', 'inv', 'status'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    });
+  }
+
+  function renderAll() {
+    document.getElementById('disp-name').textContent = playerData.name;
+    document.getElementById('disp-lv').textContent = playerData.lv;
+    document.getElementById('disp-title').textContent = getTitle(playerData.streak, playerData.lv);
+    document.getElementById('disp-streak').textContent = playerData.streak + ' วัน';
+
+    const maxExp = playerData.lv * 100;
+    document.getElementById('disp-exp').textContent = playerData.exp;
+    document.getElementById('disp-max-exp').textContent = maxExp;
+    document.getElementById('exp-bar').style.width = Math.min(100, (playerData.exp / maxExp) * 100) + '%';
+
+    document.getElementById('quest-date').textContent = 'วันที่: ' + playerData.daily.date;
+    const qList = document.getElementById('quest-list');
+    qList.innerHTML = '';
+    let allDone = true;
+
+    DAILY_QUESTS.forEach(q => {
+      const cur = playerData.daily.progress[q.id] || 0;
+      const done = cur >= q.target;
+      if (!done) allDone = false;
+
+      const canMinus = !playerData.daily.claimed && cur > 0;
+      const canPlus = !playerData.daily.claimed && cur < q.target;
+
+      const div = document.createElement('div');
+      div.className = 'quest-item' + (done ? ' quest-done' : '');
+      div.innerHTML = `
+        <div class="quest-info">
+          <div class="quest-name">${done ? '✅ ' : ''}${q.name}</div>
+          <div class="quest-sub">เป้าหมาย: ${q.target} ${q.unit}</div>
+        </div>
+        <div class="quest-controls">
+          <div class="count-box">${cur}/${q.target}</div>
+          <button class="btn btn-sm btn-minus" onclick="updateQuest('${q.id}', -${q.step})" ${canMinus ? '' : 'disabled'}>-${q.step}</button>
+          <button class="btn btn-sm" onclick="updateQuest('${q.id}', ${q.step})" ${canPlus ? '' : 'disabled'}>+${q.step}</button>
+        </div>
+      `;
+      qList.appendChild(div);
+    });
+
+    const claimBtn = document.getElementById('claim-btn');
+    if (playerData.daily.claimed) {
+      claimBtn.textContent = '✔ รับรางวัลของวันนี้เรียบร้อยแล้ว';
+      claimBtn.disabled = true;
+    } else if (allDone) {
+      claimBtn.textContent = '🎁 กดรับกล่องสุ่มรางวัล + 100 EXP!';
+      claimBtn.disabled = false;
+    } else {
+      claimBtn.textContent = 'ทำเควสให้ครบเพื่อรับกล่องสุ่มรางวัล';
+      claimBtn.disabled = true;
+    }
+
+    document.getElementById('disp-boxes').textContent = playerData.boxes;
+    document.getElementById('open-box-btn').disabled = playerData.boxes <= 0;
+    const boxBadge = document.getElementById('box-badge');
+    if (playerData.boxes > 0) {
+      boxBadge.textContent = playerData.boxes;
+      boxBadge.classList.remove('hidden');
+    } else {
+      boxBadge.classList.add('hidden');
+    }
+
+    const invList = document.getElementById('inv-list');
+    invList.innerHTML = '';
+    const totalItems = playerData.inventory.reduce((s, i) => s + i.qty, 0);
+    document.getElementById('inv-count').textContent = totalItems;
+
+    if (playerData.inventory.length === 0) {
+      invList.innerHTML = '<div style="text-align:center; color:var(--text-dim); font-size:13px; padding:20px;">ยังไม่มีไอเท็มในคลัง ลองเปิดกล่องสุ่มด้านบนดูสิ!</div>';
+    } else {
+      playerData.inventory.forEach((item, idx) => {
+        const el = document.createElement('div');
+        el.className = `inv-item rank-${item.rank}`;
+        el.innerHTML = `
+          <div style="flex:1; padding-right:8px;">
+            <div style="font-size:14px; font-weight:bold;">
+              <span class="rank-badge">${item.rank}</span>${item.name} <span style="color:var(--gold);">x${item.qty}</span>
+            </div>
+            <div style="font-size:11px; color:var(--text-dim); margin-top:3px;">${item.desc}</div>
+          </div>
+          ${item.type === 'consumable'
+            ? `<button class="btn btn-sm" onclick="useItem(${idx})">ใช้ไอเท็ม</button>`
+            : `<span style="font-size:11px; color:var(--border-glow); border:1px solid rgba(0,210,255,0.4); padding:3px 6px; border-radius:3px;">สมบัติ</span>`
+          }
+        `;
+        invList.appendChild(el);
+      });
+    }
+
+    document.getElementById('disp-points').textContent = playerData.points;
+    const sGrid = document.getElementById('stats-grid');
+    sGrid.innerHTML = '';
+    Object.entries(playerData.stats).forEach(([k, v]) => {
+      const card = document.createElement('div');
+      card.className = 'stat-card';
+      card.innerHTML = `
+        <div>
+          <span style="color:var(--text-dim); font-size:12px;">${k}</span>
+          <div style="font-size:18px; font-weight:bold;">${v}</div>
+        </div>
+        ${playerData.points > 0 ? `<button class="btn btn-sm" onclick="addStatPoint('${k}')">+1</button>` : ''}
+      `;
+      sGrid.appendChild(card);
+    });
+  }
+
+  function startRestTimer(sec) {
+    clearInterval(timerInterval);
+    let left = sec;
+    const disp = document.getElementById('timer-display');
+    disp.style.color = 'var(--gold)';
+    disp.textContent = `กำลังพัก: เหลือ ${left} วินาที`;
+
+    timerInterval = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(timerInterval);
+        disp.style.color = 'var(--success)';
+        disp.textContent = 'หมดเวลาพัก! ลุยเซ็ตต่อไปได้!';
+      } else {
+        disp.textContent = `กำลังพัก: เหลือ ${left} วินาที`;
+      }
+    }, 1000);
+  }
+
+  function resetRestTimer() {
+    clearInterval(timerInterval);
+    const disp = document.getElementById('timer-display');
+    disp.style.color = 'var(--text-dim)';
+    disp.textContent = 'พร้อมจับเวลา (60 วินาที)';
+  }
+
+  function showModal(title, htmlBody) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = htmlBody;
+    document.getElementById('sys-modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('sys-modal').style.display = 'none';
+  }
+
+  window.onload = () => {
+    const lastUser = localStorage.getItem('sl_last_user');
+    if (lastUser) {
+      document.getElementById('username-input').value = lastUser;
+      loginPlayer();
+    }
+  };
+</script>
+</body>
+</html>
